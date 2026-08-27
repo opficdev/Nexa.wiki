@@ -1,6 +1,20 @@
+## 전체 흐름
+
 응답 캐시는 이미 받은 데이터를 저장했다가 다시 반환하는 기능으로 시작할 수 있습니다. 그러나 동일한 GET이 동시에 실행되거나 저장 응답의 유효 시간이 끝나는 순간부터는 저장 여부만으로 동작을 결정하기 어렵습니다. 아직 완료되지 않은 요청을 누가 소유하는지, 저장된 본문을 다시 사용해도 되는지를 함께 판단해야 하기 때문입니다.
 
 Nexa는 이 문제를 캐시 상태의 소유 범위와 만료 응답의 처리 방식이라는 두 가지 결정으로 나눴습니다.
+
+```mermaid
+flowchart TD
+    request["동일 GET 요청"] --> cache["클라이언트 단위 캐시 actor"]
+    cache --> completed{"완료 응답 확인"}
+    completed -->|TTL 안| cached["저장 응답 반환"]
+    completed -->|없음 또는 만료| inFlight{"진행 중 동일 Task 확인"}
+    inFlight -->|있음| shared["동일 Task 결과 공유"]
+    inFlight -->|없음| newTask["새 GET Task 생성"]
+    newTask --> network["GET 전송<br/>재검증 정책의 만료 HTTP 200에<br/>ETag 또는 Last-Modified가 있으면 조건부 헤더 추가"]
+    network --> stored["응답 저장 판단<br/>HTTP 2xx 저장<br/>식별값이 일치하고 본문 없는 HTTP 304는 저장 HTTP 200과 결합"]
+```
 
 ## 결정 1. 캐시 상태는 누가 소유할 것인가
 
