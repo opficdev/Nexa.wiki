@@ -12,8 +12,8 @@ flowchart TD
     completed -->|없음 또는 만료| inFlight{"진행 중 동일 Task 확인"}
     inFlight -->|있음| shared["동일 Task 결과 공유"]
     inFlight -->|없음| newTask["새 GET Task 생성"]
-    newTask --> network["GET 전송<br/>재검증 정책의 만료 HTTP 200에<br/>ETag 또는 Last-Modified가 있으면 조건부 헤더 추가"]
-    network --> stored["응답 저장 판단<br/>HTTP 2xx 저장<br/>식별값이 일치하고 본문 없는 HTTP 304는 저장 HTTP 200과 결합"]
+    newTask --> network["GET 전송"]
+    network --> stored["응답 저장 또는 본문 재사용"]
 ```
 
 ## 결정 1. 캐시 상태는 누가 소유할 것인가
